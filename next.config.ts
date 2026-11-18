@@ -4,6 +4,7 @@ const nextConfig: NextConfig = {
   /* config options here */
   experimental: {
     agentFeedback: true,
+    typedEnv:true
   },
   cacheComponents: true,
   partialPrefetching: true,
