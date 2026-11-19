@@ -3,7 +3,7 @@ import jwt from 'jsonwebtoken'
 import { cookies } from 'next/headers'
 
 
-export const createToken = (tokenPayload:TokenInterface):string=>{
+export const createRefreshToken = async (tokenPayload:TokenInterface):Promise<string> =>{
     try {
         if(!tokenPayload) return ""
        const refreshTokenSecret = process.env.REFRESH_TOKEN_SECRET
@@ -38,7 +38,7 @@ export const saveToCookies = async (token:string,key:"ACCESS_TOKEN"|"REFRESH_TOK
     }
 }
 
-export const createAccessToken = (tokenPayload:TokenInterface):string=>{
+export const createAccessToken =async (tokenPayload:TokenInterface):Promise<string>=>{
     try {
         if(!tokenPayload) return ""
        const refreshTokenSecret = process.env.ACCESS_TOKEN_SECRET
