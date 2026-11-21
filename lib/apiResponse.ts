@@ -35,7 +35,7 @@ export const unauthorized = (message?:string, )=> NextResponse.json<API_Respnose
     success:false,
     error:{
         statusCode:401,
-        message:message || "already exist with this information!"
+        message:message || "Unauthorized."
     }
 },{
     status:401

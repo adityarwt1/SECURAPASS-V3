@@ -68,7 +68,6 @@ export async function POST(req: NextRequest): Promise<NextResponse> {
             { $push: { passwordData } },
             { runValidators: true }
         ).select("_id");
-
         if (!updatedUser) return unauthorized();
 
         return new NextResponse(null, { status: 201 });
@@ -217,7 +216,7 @@ export async function PATCH(req: NextRequest): Promise<NextResponse> {
         ).select("_id");
         if (!updatedUser) return passwordNotFound();
 
-        return NextResponse.json<API_Respnose>({ success: true });
+        return new NextResponse(null, {status:200})
     } catch (error) {
         console.log((error as Error).message);
         return internalServerIssue();

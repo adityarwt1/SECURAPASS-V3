@@ -9,7 +9,7 @@ import { NextRequest, NextResponse } from "next/server";
 
 export async function POST(req: NextRequest): Promise<NextResponse<API_Respnose>> {
     try {
-        await mongooseConnect()
+        if (!await mongooseConnect()) return internalServerIssue()
         const { username, password } = await req.json()
 
         if (!username || !password) return badRequest("Please Provide username and password both!")
@@ -22,11 +22,15 @@ export async function POST(req: NextRequest): Promise<NextResponse<API_Respnose>
 
         const refreshToken = await createRefreshToken({ username })
         const accessToken = await createAccessToken({ username })
-        await saveToCookies(accessToken, "ACCESS_TOKEN")
-        await saveToCookies(refreshToken, "REFRESH_TOKEN")
+        if (!refreshToken || !accessToken) return internalServerIssue()
+
         userObject.refreshToken = refreshToken
 
         await userObject.save()
+
+        const accessCookieSaved = await saveToCookies(accessToken, "ACCESS_TOKEN")
+        const refreshCookieSaved = await saveToCookies(refreshToken, "REFRESH_TOKEN")
+        if (!accessCookieSaved || !refreshCookieSaved) return internalServerIssue()
 
         return new NextResponse(null , {status:201})
     } catch (error) {

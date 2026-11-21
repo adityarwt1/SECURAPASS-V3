@@ -34,7 +34,7 @@ export const saveToCookies = async (token: string, key: CookieName): Promise<boo
             httpOnly: true,
             sameSite: 'strict',
             path: "/",
-            secure: true
+            secure: process.env.NODE_ENV === "production"
         })
         return true
     } catch (error) {

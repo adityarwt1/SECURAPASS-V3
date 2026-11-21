@@ -9,7 +9,7 @@ import { mongodbFieldSelect } from "@/lib/filedSelectorMongodb";
 
 export async function POST(req: NextRequest): Promise<NextResponse<API_Respnose>> {
    try {
-      await mongooseConnect()
+      if (!await mongooseConnect()) return internalServerIssue()
       const { username, password } = await req.json()
       if (!username || !password) return badRequest("Please provide username or password!");
       const userObject = await UserModelSchema.findOne({ username }).select(mongodbFieldSelect.signInUserModelFetch);
@@ -23,8 +23,16 @@ export async function POST(req: NextRequest): Promise<NextResponse<API_Respnose>
 
       if (!refreshToken || !accessToken) return internalServerIssue()
 
-      await saveToCookies(refreshToken, "REFRESH_TOKEN")
-      await saveToCookies(accessToken, "ACCESS_TOKEN")
+      const updatedUser = await UserModelSchema.findOneAndUpdate(
+         { username },
+         { $set: { refreshToken } },
+         { runValidators: true }
+      ).select("_id")
+      if (!updatedUser) return internalServerIssue()
+
+      const refreshCookieSaved = await saveToCookies(refreshToken, "REFRESH_TOKEN")
+      const accessCookieSaved = await saveToCookies(accessToken, "ACCESS_TOKEN")
+      if (!refreshCookieSaved || !accessCookieSaved) return internalServerIssue()
 
       return new NextResponse(null, {status:200})
    } catch (error) {
