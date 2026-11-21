@@ -48,7 +48,7 @@ export async function POST(req: NextRequest): Promise<NextResponse<API_Respnose>
                }
             }
          ],
-         { new: true }
+         { new: true, updatePipeline: true }
       ).select("password signInAttemptCount signInAttemptWindowEndsAt")
 
       if (!userObject) return conflict("User Not found!");
