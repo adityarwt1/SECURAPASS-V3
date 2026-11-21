@@ -1,6 +1,7 @@
 import { API_Respnose } from "@/interfaces/apiResponse";
 import { badRequest, conflict, internalServerIssue } from "@/lib/apiResponse";
 import { createAccessToken, createRefreshToken, saveToCookies } from "@/lib/authentication/auth";
+import { mongodbFieldSelect } from "@/lib/filedSelectorMongodb";
 import { mongooseConnect } from "@/lib/mongodb";
 import UserModelSchema from "@/models/userModel";
 import bcrypt from "bcryptjs";
@@ -13,7 +14,7 @@ export async function POST(req: NextRequest): Promise<NextResponse<API_Respnose>
 
         if (!username || !password) return badRequest("Please Provide username and password both!")
 
-        const isExist = await UserModelSchema.findOne({ username }).select("username")
+        const isExist = await UserModelSchema.findOne({ username }).select(mongodbFieldSelect.signInUserCheck)
         if (isExist) return conflict("User already exist with this username!")
 
         const hashedPassword = await bcrypt.hash(password, 10)

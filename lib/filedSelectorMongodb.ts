@@ -1,3 +1,5 @@
 export const mongodbFieldSelect = {
-    signInUserCheck:"username"
+    signInUserCheck:"username",
+    signInUserModelFetch:"username password",
+    refreshTokenCheckSelectField:"refreshToken"
 }

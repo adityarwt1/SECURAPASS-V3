@@ -89,13 +89,13 @@ export async function decryptPassword(
 }
 
 
-export const encryptPasswordv1 = async (password:string) : Promise<ArgonPasswordResponse | null>=>{
+export const encryptPasswordv1 = async (password:string) : Promise<ArgonPasswordResponse | string >=>{
     try {
         const encryptedPassword = await encryptPassword(password, process.env.ARGON_MASTER_PASSWORD as string)
         return encryptedPassword
     } catch (error) {
         console.log((error as Error).message)
-        return null
+        return ""
     }
 }
 

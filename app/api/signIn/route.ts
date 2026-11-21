@@ -5,13 +5,14 @@ import UserModelSchema from "@/models/userModel";
 import { NextRequest, NextResponse } from "next/server";
 import { createAccessToken, createRefreshToken, saveToCookies } from "@/lib/authentication/auth";
 import { mongooseConnect } from "@/lib/mongodb";
+import { mongodbFieldSelect } from "@/lib/filedSelectorMongodb";
 
 export async function POST(req: NextRequest): Promise<NextResponse<API_Respnose>> {
    try {
       await mongooseConnect()
       const { username, password } = await req.json()
       if (!username || !password) return badRequest("Please provide username or password!");
-      const userObject = await UserModelSchema.findOne({ username }).select("username password");
+      const userObject = await UserModelSchema.findOne({ username }).select(mongodbFieldSelect.signInUserModelFetch);
       if (!userObject) return conflict("User Not found!");
 
       const isCorrectPassword = await bcryptjs.compare(password, userObject.password)

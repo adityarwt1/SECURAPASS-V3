@@ -31,7 +31,7 @@ const PasswordInterfaceMongoose: Schema<PasswordInterface> = new Schema({
     }
 }, { timestamps: true })
 export interface UserModelInterface extends Userinterace {
-    passwordData?: typeof PasswordInterfaceMongoose[]
+    passwordData?: PasswordInterface[]
 }
 
 const UserModel: Schema<UserModelInterface> = new Schema({
