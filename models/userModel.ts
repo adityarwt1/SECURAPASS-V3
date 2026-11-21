@@ -32,6 +32,8 @@ const PasswordInterfaceMongoose: Schema<PasswordInterface> = new Schema({
 }, { timestamps: true })
 export interface UserModelInterface extends Userinterace {
     passwordData?: PasswordInterface[]
+    signInAttemptCount?: number
+    signInAttemptWindowEndsAt?: Date | null
 }
 
 const UserModel: Schema<UserModelInterface> = new Schema({
@@ -47,6 +49,15 @@ const UserModel: Schema<UserModelInterface> = new Schema({
     password: {
         type: String,
         required: true
+    },
+    signInAttemptCount: {
+        type: Number,
+        default: 0,
+        min: 0
+    },
+    signInAttemptWindowEndsAt: {
+        type: Date,
+        default: null
     },
     passwordData:[PasswordInterfaceMongoose]
 }, { timestamps: true })
