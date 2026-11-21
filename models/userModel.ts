@@ -47,8 +47,8 @@ const UserModel: Schema<UserModelInterface> = new Schema({
     password: {
         type: String,
         required: true
-    }
-
+    },
+    passwordData:[PasswordInterfaceMongoose]
 }, { timestamps: true })
 
 const UserModelSchema = mongoose.models.User || mongoose.model<UserModelInterface>("User", UserModel)
