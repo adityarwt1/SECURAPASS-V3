@@ -4,9 +4,11 @@ import { badRequest, conflict, internalServerIssue } from "@/lib/apiResponse";
 import UserModelSchema from "@/models/userModel";
 import { NextRequest, NextResponse } from "next/server";
 import { createAccessToken, createRefreshToken, saveToCookies } from "@/lib/authentication/auth";
+import { mongooseConnect } from "@/lib/mongodb";
 
 export async function POST(req: NextRequest): Promise<NextResponse<API_Respnose>> {
    try {
+      await mongooseConnect()
       const { username, password } = await req.json()
       if (!username || !password) return badRequest("Please provide username or password!");
       const userObject = await UserModelSchema.findOne({ username }).select("username password");
@@ -23,7 +25,7 @@ export async function POST(req: NextRequest): Promise<NextResponse<API_Respnose>
       await saveToCookies(refreshToken, "REFRESH_TOKEN")
       await saveToCookies(accessToken, "ACCESS_TOKEN")
 
-      return NextResponse.json({success: true})
+      return new NextResponse(null, {status:200})
    } catch (error) {
       return internalServerIssue((error as Error).message || "Internal server issue!")
    }
