@@ -66,21 +66,57 @@ export const verifyToken = async (req: NextRequest): Promise<string | null> => {
     try {
         const isConnected = await mongooseConnect()
         if (!isConnected) return null
-        const token = req.cookies.get(CookieNameEnum.AccessToken)?.value
-        if (!token) return null
-        let userVerifiedJson: { username: string };
-        try {
-            userVerifiedJson = jwt.verify(token, process.env.ACCESS_TOKEN_SECRET as string) as { username: string }
-            const currentRefreshToken =  req.cookies.get(CookieNameEnum.RefreshToken)?.value
-            if(!currentRefreshToken) return null
-            const userObject = await UserModelSchema.findOne({username:userVerifiedJson.username}).select(mongodbFieldSelect.refreshTokenCheckSelectField)
-            if (!userObject || currentRefreshToken !== userObject.refreshToken) return null
+        const accessToken = req.cookies.get(CookieNameEnum.AccessToken)?.value
+        const refreshToken = req.cookies.get(CookieNameEnum.RefreshToken)?.value
+        const accessTokenSecret = process.env.ACCESS_TOKEN_SECRET
+        const refreshTokenSecret = process.env.REFRESH_TOKEN_SECRET
+        if (!refreshToken || !accessTokenSecret || !refreshTokenSecret) return null
 
-            return userVerifiedJson.username
-        } catch (error) {
-            console.log((error as Error).message)
+        const getUsername = (token: string, secret: string): string | null => {
+            const payload = jwt.verify(token, secret)
+            return typeof payload === "object" && typeof payload.username === "string" && payload.username
+                ? payload.username
+                : null
+        }
+
+        let refreshUsername: string | null
+        try {
+            refreshUsername = getUsername(refreshToken, refreshTokenSecret)
+        } catch {
             return null
         }
+        if (!refreshUsername) return null
+
+        const userObject = await UserModelSchema.findOne({ username: refreshUsername })
+            .select(mongodbFieldSelect.refreshTokenCheckSelectField)
+        if (!userObject || refreshToken !== userObject.refreshToken) return null
+
+        if (accessToken && accessTokenSecret) {
+            try {
+                if (getUsername(accessToken, accessTokenSecret) === refreshUsername) {
+                    return refreshUsername
+                }
+            } catch {
+                // An invalid or expired access token can be renewed with the validated refresh token.
+            }
+        }
+
+        const newAccessToken = await createAccessToken({ username: refreshUsername })
+        const newRefreshToken = await createRefreshToken({ username: refreshUsername })
+        if (!newAccessToken || !newRefreshToken) return null
+
+        const rotatedUser = await UserModelSchema.findOneAndUpdate(
+            { username: refreshUsername, refreshToken },
+            { $set: { refreshToken: newRefreshToken } },
+            { runValidators: true }
+        ).select("_id")
+        if (!rotatedUser) return null
+
+        const accessCookieSaved = await saveToCookies(newAccessToken, CookieNameEnum.AccessToken)
+        const refreshCookieSaved = await saveToCookies(newRefreshToken, CookieNameEnum.RefreshToken)
+        if (!accessCookieSaved || !refreshCookieSaved) return null
+
+        return refreshUsername
     } catch (error) {
         console.log((error as Error).message)
         return null
